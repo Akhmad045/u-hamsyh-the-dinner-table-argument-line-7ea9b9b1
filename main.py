@@ -140,18 +140,23 @@ DEFAULT_DEST = Path("/output/entry.txt")
 
 
 def gate_ok(line):
-    """The bounty gate: 1-180 UTF-8 characters, one line, no padding.
+    """The bounty gate: 1-180 UTF-8 characters, one sentence, one line.
 
     Length is measured in characters (code points), matching the
     sealed scorer's UTF-8 text check; the pick is 101 characters and
     101 bytes (all ASCII), so characters and bytes agree and the gate
-    counts characters either way. The scorer also refuses a line that
-    is only white space, so that is refused here too rather than
-    relying on the padding check alone.
+    counts characters either way. The bounty asks for one sentence,
+    so a line carrying more than one sentence terminator is refused
+    here too, not just a line that is too long: the pick ends on a
+    single period and carries no other terminator. The scorer also
+    refuses a line that is only white space, so that is refused here
+    too rather than relying on the padding check alone.
     """
     if not line or not line.strip() or len(line) > 180:
         return False
     if line.strip() != line or "\n" in line or "\r" in line:
+        return False
+    if sum(line.count(t) for t in ".!?") != 1:
         return False
     return True
 
